@@ -44,7 +44,11 @@ html, body {
   visibility: hidden;
   transform: scale(0.96);
   transition: opacity 0.9s ease, transform 0.9s ease, visibility 0s linear 0.9s;
+  overflow-y: auto;
+  justify-content: safe center;
 }
+/* hold every animation in a scene until that scene is shown */
+.scene:not(.active), .scene:not(.active) * { animation-play-state: paused !important; }
 .scene.active {
   opacity: 1;
   visibility: visible;
@@ -160,11 +164,65 @@ html, body {
   45%      { transform: translate(-50%, -50%) scale(1.12); }
 }
 
+/* ---------- Teddy bears ---------- */
+.teddy { pointer-events: none; flex-shrink: 0; }
+.teddy-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+}
+.teddy .t-sad, .teddy .t-tear { display: none; }
+.teddy.sad .t-sad { display: inline; }
+.teddy.sad .t-happy { display: none; }
+.teddy.crying .t-tear { display: inline; animation: tear 1.4s ease-in infinite; }
+.teddy.crying .t-tear-2 { animation-delay: 0.7s; }
+@keyframes tear {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translateY(28px); opacity: 0; }
+}
+.t-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96%           { transform: scaleY(0.1); }
+}
+.t-wave { transform-box: view-box; transform-origin: 146px 142px; animation: waveArm 0.9s ease-in-out infinite alternate; }
+@keyframes waveArm { from { transform: rotate(-12deg); } to { transform: rotate(18deg); } }
+.t-head { transform-box: view-box; transform-origin: 100px 140px; animation: headTilt 4s ease-in-out infinite; }
+@keyframes headTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.envelope-stage { position: relative; margin-bottom: 2.5rem; }
+.teddy-env {
+  position: absolute;
+  right: -10%;
+  bottom: -38%;
+  width: clamp(90px, 26vw, 135px);
+  z-index: 6;
+  transform-origin: bottom center;
+  animation: popIn 0.9s cubic-bezier(.3,1.6,.5,1) 1.2s both, sway 3s ease-in-out 2.1s infinite;
+}
+
+.letter-wrap { position: relative; margin-top: 70px; }
+.teddy-peek {
+  position: absolute;
+  top: -82px;
+  left: 28px;
+  width: 105px;
+  z-index: 0;
+  animation: peek 1.2s cubic-bezier(.3,1.5,.5,1) 0.8s both, bob 3s ease-in-out 2s infinite;
+}
+@keyframes peek { from { transform: translateY(90px); } to { transform: translateY(0); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
 /* ---------- Letter ---------- */
 .letter {
   position: relative;
+  z-index: 1;
   width: min(620px, 92vw);
-  max-height: 86vh;
+  max-height: calc(86vh - 70px);
   overflow-y: auto;
   padding: clamp(1.6rem, 5vw, 3rem);
   background: var(--paper);
@@ -216,6 +274,7 @@ html, body {
   border: none;
   border-radius: 999px;
   padding: 0.85rem 2rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.6s ease;
 }
@@ -229,14 +288,10 @@ html, body {
 
 /* ---------- Question ---------- */
 .question { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
-.face {
-  font-size: clamp(5rem, 18vw, 8rem);
-  animation: wobble 2.4s ease-in-out infinite;
-  filter: drop-shadow(0 10px 25px rgba(255, 107, 157, 0.5));
-}
-@keyframes wobble {
-  0%, 100% { transform: rotate(-6deg) scale(1); }
-  50%      { transform: rotate(6deg) scale(1.06); }
+.teddy-sorry {
+  width: clamp(150px, 42vw, 210px);
+  animation: sway 3s ease-in-out infinite;
+  transform-origin: bottom center;
 }
 .ask {
   font-family: "Dancing Script", cursive;
@@ -266,7 +321,49 @@ html, body {
 }
 
 /* ---------- Love ---------- */
-.love { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+.love { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.love-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 3vw, 2rem);
+}
+.love-row .big-heart { margin: 0 0 20px; }
+.teddy-hop { width: clamp(80px, 22vw, 140px); animation: hop 1.1s ease-in-out infinite; }
+.teddy-hop.teddy-mirror { animation-delay: 0.55s; }
+.teddy-mirror .teddy-svg { transform: scaleX(-1); }
+@keyframes hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30%      { transform: translateY(-18px) rotate(-5deg); }
+  60%      { transform: translateY(0) rotate(3deg); }
+}
+.hug {
+  font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+  color: var(--blush);
+  opacity: 0;
+  animation: fadeUp 1.2s ease 2.7s forwards;
+}
+
+/* ---------- Music toggle ---------- */
+.music-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: opacity 0.3s, box-shadow 0.3s;
+}
+.music-toggle.playing { animation: notePulse 2.4s ease-in-out infinite; box-shadow: 0 0 18px rgba(255, 107, 157, 0.6); }
+.music-toggle.off { opacity: 0.45; text-decoration: line-through; }
+@keyframes notePulse { 50% { transform: scale(1.1) rotate(8deg); } }
 .big-heart {
   position: relative;
   width: 110px; height: 100px;
@@ -330,14 +427,14 @@ html, body {
   font-size: clamp(1.4rem, 4vw, 1.9rem);
   color: var(--blush);
   opacity: 0;
-  animation: fadeUp 1.2s ease 3s forwards;
+  animation: fadeUp 1.2s ease 3.3s forwards;
 }
 .replay {
   margin-top: 1rem;
   font-size: 0.9rem;
   padding: 0.6rem 1.4rem;
   opacity: 0;
-  animation: fadeUp 1s ease 4.2s forwards;
+  animation: fadeUp 1s ease 4.4s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

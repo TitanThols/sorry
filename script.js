@@ -34,7 +34,7 @@ function showScene(id) {
 const canvas = $("#sky");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0, DPR = 1;
-let stars = [], floaters = [], bursts = [];
+let stars = [], floaters = [], bursts = [], shooting = [];
 let celebrating = false;
 
 const HEART_COLORS = ["#ff6b9d", "#ff3d7f", "#ffc2d6", "#ff8fab", "#e3124f", "#ffd1dc"];
@@ -56,6 +56,7 @@ function resize() {
 
 function makeFloater(initial = false) {
   return {
+    teddy: Math.random() < 0.12,
     x: rand(0, W),
     y: initial ? rand(0, H) : H + 30,
     size: rand(8, 22),
@@ -79,6 +80,18 @@ function drawHeart(x, y, size, color, alpha = 1, rot = 0) {
   ctx.bezierCurveTo(-6, -18, -30, -10, 0, 16);
   ctx.bezierCurveTo(30, -10, 6, -18, 0, -6);
   ctx.fill();
+  ctx.restore();
+}
+
+function drawTeddy(x, y, size, alpha, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🧸", 0, 0);
   ctx.restore();
 }
 
@@ -121,8 +134,31 @@ function frame() {
     const f = floaters[i];
     f.y -= f.vy * (celebrating ? 1.8 : 1);
     const fx = f.x + Math.sin(t * f.sway + f.phase) * 18;
-    drawHeart(fx, f.y, f.size, f.color, f.alpha, Math.sin(t + f.phase) * 0.3);
+    const rot = Math.sin(t + f.phase) * 0.3;
+    if (f.teddy) drawTeddy(fx, f.y, f.size * 1.6, Math.min(f.alpha + 0.25, 0.9), rot);
+    else drawHeart(fx, f.y, f.size, f.color, f.alpha, rot);
     if (f.y < -40) floaters[i] = makeFloater();
+  }
+
+  // shooting stars
+  if (Math.random() < 0.004) {
+    shooting.push({ x: rand(0, W * 0.7), y: rand(0, H * 0.35), vx: rand(7, 11), vy: rand(2.5, 4.5), life: 1 });
+  }
+  for (let i = shooting.length - 1; i >= 0; i--) {
+    const s = shooting[i];
+    s.x += s.vx; s.y += s.vy; s.life -= 0.018;
+    if (s.life <= 0) { shooting.splice(i, 1); continue; }
+    const tail = 14;
+    const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * tail, s.y - s.vy * tail);
+    grad.addColorStop(0, `rgba(255,255,255,${s.life})`);
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * tail, s.y - s.vy * tail);
+    ctx.stroke();
   }
 
   for (let i = bursts.length - 1; i >= 0; i--) {
@@ -154,6 +190,8 @@ async function openEnvelope() {
   if (opened) return;
   opened = true;
   envelope.classList.add("open");
+  Music.start();
+  updateMusicButton();
   const r = envelope.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, 40, 7);
   await sleep(1900);
@@ -217,6 +255,7 @@ function dodge(e) {
   }
   noCount++;
   noBtn.textContent = CONFIG.noTexts[noCount % CONFIG.noTexts.length];
+  sorryTeddy.classList.add("sad", "crying");
 
   const w = noBtn.offsetWidth, h = noBtn.offsetHeight, pad = 16;
   const yr = yesBtn.getBoundingClientRect();
@@ -236,6 +275,15 @@ function dodge(e) {
   yesScale = Math.min(yesScale + 0.12, 1.9);
   yesBtn.style.setProperty("--s", yesScale);
 }
+// the teddy cheers up when she goes for "Yes"
+const sorryTeddy = $("#sorry-teddy");
+const cheerUp = () => sorryTeddy.classList.remove("sad", "crying");
+const sadAgain = () => sorryTeddy.classList.add("sad");
+yesBtn.addEventListener("mouseenter", cheerUp);
+yesBtn.addEventListener("focus", cheerUp);
+yesBtn.addEventListener("mouseleave", sadAgain);
+yesBtn.addEventListener("blur", sadAgain);
+
 noBtn.addEventListener("mouseenter", dodge);
 noBtn.addEventListener("touchstart", dodge, { passive: false });
 noBtn.addEventListener("click", dodge);
@@ -268,3 +316,14 @@ yesBtn.addEventListener("click", () => {
 });
 
 $("#replay").addEventListener("click", () => location.reload());
+
+/* ---------------- Music toggle ---------------- */
+const musicBtn = $("#music-toggle");
+function updateMusicButton(on = Music.enabled) {
+  musicBtn.classList.toggle("playing", on);
+  musicBtn.classList.toggle("off", !on);
+}
+musicBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  updateMusicButton(Music.toggle());
+});

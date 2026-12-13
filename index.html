@@ -15,29 +15,35 @@
   <!-- Scene 1: Envelope -->
   <section class="scene active" id="scene-envelope">
     <p class="hint fade-up">Hey <span data-her></span>… I have something to tell you</p>
-    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
-      <div class="paper"><span>For you 💌</span></div>
-      <div class="pocket"></div>
-      <div class="flap"></div>
-      <div class="seal">❤</div>
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
+        <div class="paper"><span>For you 💌</span></div>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <div class="seal">❤</div>
+      </div>
+      <div class="teddy teddy-env" data-teddy data-hold="heart" data-wave="true"></div>
     </div>
     <p class="tap fade-up delay">tap the envelope</p>
   </section>
 
   <!-- Scene 2: Letter -->
   <section class="scene" id="scene-letter">
-    <div class="letter" id="letter">
-      <h2 class="letter-title">My dearest <span data-her></span>,</h2>
-      <div class="lines" id="lines"></div>
-      <p class="skip-hint" id="skip-hint">tap to skip ahead</p>
-      <button class="btn btn-soft hidden" id="to-question">Continue 💗</button>
+    <div class="letter-wrap">
+      <div class="teddy teddy-peek" data-teddy></div>
+      <div class="letter" id="letter">
+        <h2 class="letter-title">My dearest <span data-her></span>,</h2>
+        <div class="lines" id="lines"></div>
+        <p class="skip-hint" id="skip-hint">tap to skip ahead</p>
+        <button class="btn btn-soft hidden" id="to-question">Continue 💗</button>
+      </div>
     </div>
   </section>
 
   <!-- Scene 3: Question -->
   <section class="scene" id="scene-question">
     <div class="question">
-      <div class="face" aria-hidden="true">🥺</div>
+      <div class="teddy teddy-sorry sad" id="sorry-teddy" data-teddy data-hold="sign" data-sign="I'm sorry"></div>
       <h1 class="ask">Will you forgive me?</h1>
       <div class="choices">
         <button class="btn btn-yes" id="yes">Yes 💖</button>
@@ -49,14 +55,23 @@
   <!-- Scene 4: Love -->
   <section class="scene" id="scene-love">
     <div class="love">
-      <div class="big-heart" aria-hidden="true"></div>
+      <div class="love-row">
+        <div class="teddy teddy-hop" data-teddy data-hold="heart" data-wave="true"></div>
+        <div class="big-heart" aria-hidden="true"></div>
+        <div class="teddy teddy-hop teddy-mirror" data-teddy data-hold="heart" data-wave="true"></div>
+      </div>
       <h1 class="iloveyou" id="iloveyou" aria-label="I Love You"></h1>
       <p class="final-msg"><span data-her></span>, you mean the world to me.<br />Thank you for being you. 💞</p>
+      <p class="hug">Sending you the biggest teddy hug 🧸🤗</p>
       <p class="signature">— forever yours, <span data-me></span></p>
       <button class="btn btn-soft replay" id="replay">Read it again ↺</button>
     </div>
   </section>
 
+  <button class="music-toggle" id="music-toggle" aria-label="Turn music on or off" title="Music">♫</button>
+
+  <script src="teddy.js"></script>
+  <script src="music.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

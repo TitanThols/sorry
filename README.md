@@ -2,10 +2,12 @@
 
 An animated apology page.
 
-1. **Envelope.** It floats in a starry sky full of rising hearts. Tap it to open.
-2. **Letter.** The apology types itself out on lined paper. Tap the letter to skip to the end.
-3. **"Will you forgive me?"** The **No** button runs away and the **Yes** button grows each time she tries 😄
-4. **"I Love You".** A beating heart, animated letters and bursts of hearts.
+1. **Envelope.** It floats in a starry sky with rising hearts, little 🧸 and shooting stars. A waving teddy holds a heart beside it. Tap the envelope to open it.
+2. **Letter.** The apology types itself out on lined paper while a teddy peeks over the top. Tap the letter to skip to the end.
+3. **"Will you forgive me?"** A sad teddy holds an "I'm sorry" sign. The **No** button runs away, which makes the teddy cry, and the **Yes** button grows each time. The teddy smiles when she hovers over Yes 😄
+4. **"I Love You".** Two teddies dance on either side of a beating heart, with animated letters and bursts of hearts.
+
+A soft music-box tune starts when the envelope opens. It is generated in the browser, so there are no audio files. The ♫ button in the corner turns it on or off.
 
 ## Personalise it
 
