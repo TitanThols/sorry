@@ -1,0 +1,270 @@
+/* ============================================================
+   ✏️  PERSONALISE HERE
+   ============================================================ */
+const CONFIG = {
+  herName: "My Love",   // her name (or a pet name)
+  myName: "Me",         // your name
+  letter: [
+    "I know I messed up, and I'm truly, deeply sorry.",
+    "You never deserved to feel hurt — especially not because of me.",
+    "I've been thinking about it a lot, and I promise to listen more, understand you better, and be the person you deserve.",
+    "You are my favourite person, my peace, and my happiest place.",
+    "Life without your smile just isn't the same. I miss you, and I'm sorry. 💗",
+  ],
+  noTexts: [
+    "No", "Are you sure? 🥺", "Please? 🙏", "Think again! 💭",
+    "Pretty please? 🌹", "I'll buy you food 🍫", "Don't do this 😭",
+    "You can't catch me 😜", "Just say yes 💕",
+  ],
+};
+
+/* ============================================================ */
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+document.querySelectorAll("[data-her]").forEach((el) => (el.textContent = CONFIG.herName));
+document.querySelectorAll("[data-me]").forEach((el) => (el.textContent = CONFIG.myName));
+
+function showScene(id) {
+  document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("active", s.id === id));
+}
+
+/* ---------------- Canvas: stars, floating hearts, bursts ---------------- */
+const canvas = $("#sky");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+let stars = [], floaters = [], bursts = [];
+let celebrating = false;
+
+const HEART_COLORS = ["#ff6b9d", "#ff3d7f", "#ffc2d6", "#ff8fab", "#e3124f", "#ffd1dc"];
+const rand = (a, b) => Math.random() * (b - a) + a;
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  stars = Array.from({ length: Math.round((W * H) / 5000) }, () => ({
+    x: rand(0, W), y: rand(0, H), r: rand(0.3, 1.5),
+    speed: rand(0.5, 2), phase: rand(0, Math.PI * 2),
+  }));
+}
+
+function makeFloater(initial = false) {
+  return {
+    x: rand(0, W),
+    y: initial ? rand(0, H) : H + 30,
+    size: rand(8, 22),
+    vy: rand(0.3, 1.1),
+    sway: rand(0.5, 1.6),
+    phase: rand(0, Math.PI * 2),
+    color: pick(HEART_COLORS),
+    alpha: rand(0.25, 0.7),
+  };
+}
+
+function drawHeart(x, y, size, color, alpha = 1, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(size / 30, size / 30);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -6);
+  ctx.bezierCurveTo(-6, -18, -30, -10, 0, 16);
+  ctx.bezierCurveTo(30, -10, 6, -18, 0, -6);
+  ctx.fill();
+  ctx.restore();
+}
+
+function burst(x, y, count = 30, power = 6) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI * 2);
+    const v = rand(power * 0.3, power);
+    bursts.push({
+      x, y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - 2,
+      size: rand(8, 20),
+      color: pick(HEART_COLORS),
+      life: 1,
+      decay: rand(0.008, 0.018),
+      rot: rand(-0.5, 0.5),
+      vr: rand(-0.06, 0.06),
+    });
+  }
+}
+
+let t = 0;
+function frame() {
+  t += 0.016;
+  ctx.clearRect(0, 0, W, H);
+
+  for (const s of stars) {
+    const a = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const target = celebrating ? 70 : 22;
+  while (floaters.length < target) floaters.push(makeFloater(floaters.length < 22 && t < 0.1));
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
+    f.y -= f.vy * (celebrating ? 1.8 : 1);
+    const fx = f.x + Math.sin(t * f.sway + f.phase) * 18;
+    drawHeart(fx, f.y, f.size, f.color, f.alpha, Math.sin(t + f.phase) * 0.3);
+    if (f.y < -40) floaters[i] = makeFloater();
+  }
+
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const p = bursts[i];
+    p.vy += 0.09;
+    p.vx *= 0.99;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    p.life -= p.decay;
+    if (p.life <= 0) { bursts.splice(i, 1); continue; }
+    drawHeart(p.x, p.y, p.size, p.color, Math.max(p.life, 0), p.rot);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+resize();
+window.addEventListener("resize", resize);
+requestAnimationFrame(frame);
+
+// little heart sparkle wherever she taps
+window.addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY, 8, 3.5));
+
+/* ---------------- Scene 1: Envelope ---------------- */
+const envelope = $("#envelope");
+let opened = false;
+async function openEnvelope() {
+  if (opened) return;
+  opened = true;
+  envelope.classList.add("open");
+  const r = envelope.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 40, 7);
+  await sleep(1900);
+  showScene("scene-letter");
+  await sleep(700);
+  typeLetter();
+}
+envelope.addEventListener("click", openEnvelope);
+envelope.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
+});
+
+/* ---------------- Scene 2: Typewriter letter ---------------- */
+let skip = reduceMotion;
+$("#letter").addEventListener("click", () => (skip = true));
+
+async function typeLetter() {
+  const box = $("#lines");
+  for (const line of CONFIG.letter) {
+    const p = document.createElement("p");
+    p.className = "typing";
+    box.appendChild(p);
+    if (skip) {
+      p.textContent = line;
+    } else {
+      for (const ch of line) {
+        if (skip) { p.textContent = line; break; }
+        p.textContent += ch;
+        await sleep(",.!?—".includes(ch) ? 260 : 34);
+      }
+      if (!skip) await sleep(450);
+    }
+    p.classList.remove("typing");
+    p.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  $("#skip-hint").style.opacity = 0;
+  const btn = $("#to-question");
+  btn.classList.remove("hidden");
+  btn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+$("#to-question").addEventListener("click", (e) => {
+  e.stopPropagation();
+  showScene("scene-question");
+});
+
+/* ---------------- Scene 3: Question (the No button runs away) ---------------- */
+const yesBtn = $("#yes");
+const noBtn = $("#no");
+let noCount = 0;
+let yesScale = 1;
+
+function dodge(e) {
+  if (e) e.preventDefault();
+  const rect = noBtn.getBoundingClientRect();
+  if (noBtn.style.position !== "fixed") {
+    noBtn.style.position = "fixed";
+    noBtn.style.left = rect.left + "px";
+    noBtn.style.top = rect.top + "px";
+    noBtn.offsetWidth; // flush so the first jump animates
+  }
+  noCount++;
+  noBtn.textContent = CONFIG.noTexts[noCount % CONFIG.noTexts.length];
+
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight, pad = 16;
+  const yr = yesBtn.getBoundingClientRect();
+  let x, y, tries = 0;
+  do {
+    x = rand(pad, W - w - pad);
+    y = rand(pad, H - h - pad);
+    tries++;
+  } while (
+    tries < 30 &&
+    (Math.hypot(x - rect.left, y - rect.top) < 120 ||               // move far enough
+     (x < yr.right + 20 && x + w > yr.left - 20 && y < yr.bottom + 20 && y + h > yr.top - 20)) // don't cover Yes
+  );
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  yesScale = Math.min(yesScale + 0.12, 1.9);
+  yesBtn.style.setProperty("--s", yesScale);
+}
+noBtn.addEventListener("mouseenter", dodge);
+noBtn.addEventListener("touchstart", dodge, { passive: false });
+noBtn.addEventListener("click", dodge);
+
+/* ---------------- Scene 4: I love you ---------------- */
+function buildLoveTitle() {
+  const el = $("#iloveyou");
+  el.innerHTML = "";
+  [..."I Love You"].forEach((ch, i) => {
+    const s = document.createElement("span");
+    s.style.setProperty("--i", i);
+    if (ch === " ") { s.className = "space"; s.innerHTML = "&nbsp;"; }
+    else s.textContent = ch;
+    el.appendChild(s);
+  });
+}
+
+let fireworks;
+yesBtn.addEventListener("click", () => {
+  noBtn.style.display = "none";
+  buildLoveTitle();
+  showScene("scene-love");
+  celebrating = true;
+
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => burst(W / 2 + rand(-80, 80), H / 2 + rand(-60, 60), 60, 10), i * 220);
+  }
+  clearInterval(fireworks);
+  fireworks = setInterval(() => burst(rand(W * 0.1, W * 0.9), rand(H * 0.1, H * 0.6), 35, 7), 900);
+});
+
+$("#replay").addEventListener("click", () => location.reload());

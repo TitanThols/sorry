@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I'm Sorry ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <!-- Scene 1: Envelope -->
+  <section class="scene active" id="scene-envelope">
+    <p class="hint fade-up">Hey <span data-her></span>… I have something to tell you</p>
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
+      <div class="paper"><span>For you 💌</span></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <div class="seal">❤</div>
+    </div>
+    <p class="tap fade-up delay">tap the envelope</p>
+  </section>
+
+  <!-- Scene 2: Letter -->
+  <section class="scene" id="scene-letter">
+    <div class="letter" id="letter">
+      <h2 class="letter-title">My dearest <span data-her></span>,</h2>
+      <div class="lines" id="lines"></div>
+      <p class="skip-hint" id="skip-hint">tap to skip ahead</p>
+      <button class="btn btn-soft hidden" id="to-question">Continue 💗</button>
+    </div>
+  </section>
+
+  <!-- Scene 3: Question -->
+  <section class="scene" id="scene-question">
+    <div class="question">
+      <div class="face" aria-hidden="true">🥺</div>
+      <h1 class="ask">Will you forgive me?</h1>
+      <div class="choices">
+        <button class="btn btn-yes" id="yes">Yes 💖</button>
+        <button class="btn btn-no" id="no">No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 4: Love -->
+  <section class="scene" id="scene-love">
+    <div class="love">
+      <div class="big-heart" aria-hidden="true"></div>
+      <h1 class="iloveyou" id="iloveyou" aria-label="I Love You"></h1>
+      <p class="final-msg"><span data-her></span>, you mean the world to me.<br />Thank you for being you. 💞</p>
+      <p class="signature">— forever yours, <span data-me></span></p>
+      <button class="btn btn-soft replay" id="replay">Read it again ↺</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
