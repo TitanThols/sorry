@@ -20,7 +20,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-#sky {
+#sky, #fx {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -28,6 +28,7 @@ html, body {
   z-index: 0;
   pointer-events: none;
 }
+#fx { z-index: 25; }
 
 /* ---------- Scenes ---------- */
 .scene {

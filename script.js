@@ -2,14 +2,14 @@
    ✏️  PERSONALISE HERE
    ============================================================ */
 const CONFIG = {
-  herName: "My Love",   // her name (or a pet name)
+  herName: "Burgerr",   // her name (or a pet name)
   myName: "Me",         // your name
   letter: [
-    "I know I messed up, and I'm truly, deeply sorry.",
-    "You never deserved to feel hurt — especially not because of me.",
-    "I've been thinking about it a lot, and I promise to listen more, understand you better, and be the person you deserve.",
-    "You are my favourite person, my peace, and my happiest place.",
-    "Life without your smile just isn't the same. I miss you, and I'm sorry. 💗",
+    "I know what I have done, and I know how much it hurt you. But I fully accept my mistake.",
+    "I will not make a blunder like this ever again, I promise.",
+    "I understand what you are thinking, and I just wanted to say u don't have to worry. Nothing like this will happen again.",
+    "I miss youu and I love u so muchhhh ammuuuu 💗",
+    "I know u don't wanna kiss me for now, but I will… ummmmmmmmma 😘",
   ],
   noTexts: [
     "No", "Are you sure? 🥺", "Please? 🙏", "Think again! 💭",
@@ -31,8 +31,11 @@ function showScene(id) {
 }
 
 /* ---------------- Canvas: stars, floating hearts, bursts ---------------- */
-const canvas = $("#sky");
-const ctx = canvas.getContext("2d");
+// two layers: the sky behind the page, and bursts drawn on top of everything
+const canvases = [$("#sky"), $("#fx")];
+const skyCtx = canvases[0].getContext("2d");
+const fxCtx = canvases[1].getContext("2d");
+let ctx = skyCtx; // the layer the draw helpers paint on
 let W = 0, H = 0, DPR = 1;
 let stars = [], floaters = [], bursts = [], shooting = [];
 let celebrating = false;
@@ -45,9 +48,11 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth;
   H = window.innerHeight;
-  canvas.width = W * DPR;
-  canvas.height = H * DPR;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const cv of canvases) {
+    cv.width = W * DPR;
+    cv.height = H * DPR;
+    cv.getContext("2d").setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
   stars = Array.from({ length: Math.round((W * H) / 5000) }, () => ({
     x: rand(0, W), y: rand(0, H), r: rand(0.3, 1.5),
     speed: rand(0.5, 2), phase: rand(0, Math.PI * 2),
@@ -83,7 +88,7 @@ function drawHeart(x, y, size, color, alpha = 1, rot = 0) {
   ctx.restore();
 }
 
-function drawTeddy(x, y, size, alpha, rot) {
+function drawEmoji(ch, x, y, size, alpha, rot) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
@@ -91,11 +96,22 @@ function drawTeddy(x, y, size, alpha, rot) {
   ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("🧸", 0, 0);
+  ctx.fillText(ch, 0, 0);
   ctx.restore();
 }
+const drawTeddy = (x, y, size, alpha, rot) => drawEmoji("🧸", x, y, size, alpha, rot);
 
-function burst(x, y, count = 30, power = 6) {
+function emojiBurst(x, y, emojis, count = 20, power = 7) {
+  const start = bursts.length;
+  burst(x, y, count, power);
+  for (let i = start; i < bursts.length; i++) {
+    bursts[i].emoji = pick(emojis);
+    bursts[i].size *= 1.6;
+    bursts[i].decay *= 0.7;
+  }
+}
+
+function burst(x, y, count = 30, power = 6, onTop = true) {
   for (let i = 0; i < count; i++) {
     const a = rand(0, Math.PI * 2);
     const v = rand(power * 0.3, power);
@@ -109,6 +125,7 @@ function burst(x, y, count = 30, power = 6) {
       decay: rand(0.008, 0.018),
       rot: rand(-0.5, 0.5),
       vr: rand(-0.06, 0.06),
+      onTop,
     });
   }
 }
@@ -116,7 +133,9 @@ function burst(x, y, count = 30, power = 6) {
 let t = 0;
 function frame() {
   t += 0.016;
-  ctx.clearRect(0, 0, W, H);
+  skyCtx.clearRect(0, 0, W, H);
+  fxCtx.clearRect(0, 0, W, H);
+  ctx = skyCtx;
 
   for (const s of stars) {
     const a = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
@@ -163,6 +182,7 @@ function frame() {
 
   for (let i = bursts.length - 1; i >= 0; i--) {
     const p = bursts[i];
+    ctx = p.onTop ? fxCtx : skyCtx;
     p.vy += 0.09;
     p.vx *= 0.99;
     p.x += p.vx;
@@ -170,7 +190,8 @@ function frame() {
     p.rot += p.vr;
     p.life -= p.decay;
     if (p.life <= 0) { bursts.splice(i, 1); continue; }
-    drawHeart(p.x, p.y, p.size, p.color, Math.max(p.life, 0), p.rot);
+    if (p.emoji) drawEmoji(p.emoji, p.x, p.y, p.size, Math.max(p.life, 0), p.rot);
+    else drawHeart(p.x, p.y, p.size, p.color, Math.max(p.life, 0), p.rot);
   }
 
   requestAnimationFrame(frame);
@@ -226,6 +247,10 @@ async function typeLetter() {
     }
     p.classList.remove("typing");
     p.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (line.includes("😘")) {
+      const r = p.getBoundingClientRect();
+      emojiBurst(r.right - 30, r.top + r.height / 2, ["😘", "💋", "💗"], 26);
+    }
   }
   $("#skip-hint").style.opacity = 0;
   const btn = $("#to-question");
@@ -309,10 +334,10 @@ yesBtn.addEventListener("click", () => {
   celebrating = true;
 
   for (let i = 0; i < 4; i++) {
-    setTimeout(() => burst(W / 2 + rand(-80, 80), H / 2 + rand(-60, 60), 60, 10), i * 220);
+    setTimeout(() => burst(W / 2 + rand(-80, 80), H / 2 + rand(-60, 60), 60, 10, false), i * 220);
   }
   clearInterval(fireworks);
-  fireworks = setInterval(() => burst(rand(W * 0.1, W * 0.9), rand(H * 0.1, H * 0.6), 35, 7), 900);
+  fireworks = setInterval(() => burst(rand(W * 0.1, W * 0.9), rand(H * 0.1, H * 0.6), 35, 7, false), 900);
 });
 
 $("#replay").addEventListener("click", () => location.reload());
